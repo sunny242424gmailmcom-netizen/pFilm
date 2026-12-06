@@ -3,7 +3,7 @@ name: Build pFilm APK
 on:
   push:
     branches: [ "main" ]
-  workflow_dispatch: # Isse tum button daba kar bhi build start kar sakte ho
+  workflow_dispatch:
 
 jobs:
   build-apk:
@@ -12,6 +12,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
