@@ -12,13 +12,13 @@ void main() {
   runApp(
     ChangeNotifierProvider(
       create: (_) => VideoService(),
-      child: const PFilmApp(),
+      child: PFilmApp(),
     ),
   );
 }
 
 class PFilmApp extends StatelessWidget {
-  const PFilmApp({super.key});
+  PFilmApp({super.key});
 
   final GoRouter _router = GoRouter(
     initialLocation: '/',
