@@ -25,6 +25,11 @@ jobs:
           flutter-version: '3.16.0'
           channel: 'stable'
 
+      - name: Create Android project structure
+        run: |
+          flutter create --project-name pfilm --org com.pfilm .
+          echo "Android folder created successfully!"
+
       - name: Install dependencies
         run: flutter pub get
 
