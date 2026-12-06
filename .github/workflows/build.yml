@@ -32,16 +32,42 @@ jobs:
 
       - name: Enable Multidex Support
         run: |
-          # Change minSdkVersion to 21
-          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/' android/app/build.gradle
-          
-          # Add multiDexEnabled true in defaultConfig
-          sed -i '/defaultConfig {/a \        multiDexEnabled true' android/app/build.gradle
-          
-          # Add multidex dependency
-          sed -i '/dependencies {/a \    implementation "androidx.multidex:multidex:2.0.1"' android/app/build.gradle
-          
-          echo "Multidex enabled successfully!"
+          python3 << 'PYEOF'
+          import re
+
+          filepath = 'android/app/build.gradle'
+          with open(filepath, 'r') as f:
+              content = f.read()
+
+          # 1. Change minSdkVersion to 21
+          content = re.sub(
+              r'minSdkVersion\s+flutter\.minSdkVersion',
+              'minSdkVersion 21',
+              content
+          )
+
+          # 2. Add multiDexEnabled true after minSdkVersion line
+          if 'multiDexEnabled' not in content:
+              content = re.sub(
+                  r'(minSdkVersion\s+21)',
+                  r'\1\n        multiDexEnabled true',
+                  content
+              )
+
+          # 3. Add multidex dependency inside dependencies block
+          if 'multidex' not in content:
+              content = re.sub(
+                  r'(dependencies\s*\{)',
+                  r'dependencies {\n    implementation "androidx.multidex:multidex:2.0.1"',
+                  content,
+                  count=1
+              )
+
+          with open(filepath, 'w') as f:
+              f.write(content)
+
+          print("✅ Multidex enabled successfully!")
+          PYEOF
 
       - name: Install dependencies
         run: flutter pub get
