@@ -1,159 +1,112 @@
-
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../services/video_service.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  static const Color gold = Color(0xFFD4AF37);
-  static const Color black = Color(0xFF080808);
-
   @override
   Widget build(BuildContext context) {
+    final videoService = Provider.of<VideoService>(context);
+
     return Scaffold(
-      backgroundColor: black,
       appBar: AppBar(
-        backgroundColor: black,
-        elevation: 0,
         title: const Text(
-          'pFilm',
+          'pFilm AI',
           style: TextStyle(
-            color: gold,
-            fontSize: 27,
             fontWeight: FontWeight.bold,
+            fontSize: 24,
+            color: Colors.redAccent,
           ),
         ),
         actions: [
           IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.person_outline, color: gold),
+            icon: const Icon(Icons.settings),
+            onPressed: () => context.push('/settings'),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Create Your Imagination',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
+      body: videoService.videos.isEmpty
+          ? const Center(
+              child: Text(
+                'No videos yet.\nTap + to create one!',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70, fontSize: 18),
               ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Turn your ideas into cinematic videos with AI.',
-              style: TextStyle(color: Colors.white60),
-            ),
-            const SizedBox(height: 30),
-
-            _featureCard(
-              icon: Icons.movie_creation_outlined,
-              title: 'Text to Video',
-              subtitle: 'Create videos from your text prompts',
-              onTap: () {},
-            ),
-
-            const SizedBox(height: 18),
-
-            _featureCard(
-              icon: Icons.image_outlined,
-              title: 'Image to Video',
-              subtitle: 'Transform your images into videos',
-              onTap: () {},
-            ),
-
-            const SizedBox(height: 30),
-
-            const Text(
-              'Your Creations',
-              style: TextStyle(
-                color: gold,
-                fontSize: 21,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(25),
-              decoration: BoxDecoration(
-                color: const Color(0xFF171717),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: gold.withOpacity(0.3)),
-              ),
-              child: const Column(
-                children: [
-                  Icon(
-                    Icons.video_library_outlined,
-                    color: gold,
-                    size: 45,
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: videoService.videos.length,
+              itemBuilder: (context, index) {
+                final video = videoService.videos[index];
+                return Card(
+                  color: const Color(0xFF1A1A2E),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  SizedBox(height: 12),
-                  Text(
-                    'No videos created yet',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _featureCard({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: const Color(0xFF171717),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: gold, width: 0.8),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: gold, size: 42),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: gold,
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(12),
+                    leading: Container(
+                      width: 120,
+                      height: 70,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: Colors.grey[800],
+                      ),
+                      child: const Icon(
+                        Icons.play_circle_fill,
+                        size: 40,
+                        color: Colors.redAccent,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: Colors.white60,
-                      fontSize: 13,
+                    title: Text(
+                      video['title'] ?? 'Untitled',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
+                    subtitle: Text(
+                      video['description'] ?? '',
+                      style: const TextStyle(color: Colors.white70),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onTap: () {
+                      context.push('/player/${Uri.encodeComponent(video['url'])}');
+                    },
+                    onLongPress: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: const Text('Delete Video?'),
+                          content: const Text('Are you sure you want to delete this video?'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => context.pop(),
+                              child: const Text('Cancel'),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                videoService.deleteVideo(video['id']);
+                                context.pop();
+                              },
+                              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
-                ],
-              ),
+                );
+              },
             ),
-            const Icon(Icons.arrow_forward_ios,
-                color: gold, size: 17),
-          ],
-        ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.push('/create'),
+        backgroundColor: Colors.redAccent,
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
