@@ -1,45 +1,67 @@
-
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'screens/home_screen.dart';
+import 'screens/create_screen.dart';
+import 'screens/settings_screen.dart';
+import 'screens/video_player_screen.dart';
+import 'services/video_service.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
-  try {
-    await Firebase.initializeApp();
-  } catch (e) {
-    debugPrint('Firebase setup pending: $e');
-  }
-
-  runApp(const PFilmApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => VideoService(),
+      child: const PFilmApp(),
+    ),
+  );
 }
 
 class PFilmApp extends StatelessWidget {
   const PFilmApp({super.key});
 
+  final GoRouter _router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: '/create',
+        builder: (context, state) => const CreateScreen(),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/player/:videoUrl',
+        builder: (context, state) => VideoPlayerScreen(
+          videoUrl: state.pathParameters['videoUrl'] ?? '',
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
+      title: 'pFilm AI',
       debugShowCheckedModeBanner: false,
-      title: 'pFilm',
       theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF09080B),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFFD4AF37),
-          secondary: Color(0xFFFF3D91),
-          surface: Color(0xFF17131B),
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF09080B),
-          foregroundColor: Color(0xFFD4AF37),
-          elevation: 0,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.redAccent,
+          brightness: Brightness.dark,
         ),
         useMaterial3: true,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF1A1A2E),
+          elevation: 0,
+        ),
+        scaffoldBackgroundColor: const Color(0xFF0F0F1A),
       ),
-      home: const HomeScreen(),
+      routerConfig: _router,
     );
   }
 }
-
