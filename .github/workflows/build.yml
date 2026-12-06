@@ -28,7 +28,20 @@ jobs:
       - name: Create Android project structure
         run: |
           flutter create --project-name pfilm --org com.pfilm .
-          echo "Android folder created successfully!"
+          echo "Android folder created!"
+
+      - name: Enable Multidex Support
+        run: |
+          # Change minSdkVersion to 21
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/' android/app/build.gradle
+          
+          # Add multiDexEnabled true in defaultConfig
+          sed -i '/defaultConfig {/a \        multiDexEnabled true' android/app/build.gradle
+          
+          # Add multidex dependency
+          sed -i '/dependencies {/a \    implementation "androidx.multidex:multidex:2.0.1"' android/app/build.gradle
+          
+          echo "Multidex enabled successfully!"
 
       - name: Install dependencies
         run: flutter pub get
