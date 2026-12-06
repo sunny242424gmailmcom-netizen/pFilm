@@ -1,261 +1,160 @@
 
 import 'package:flutter/material.dart';
-import 'create_screen.dart';
-import 'settings_screen.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  int selectedIndex = 0;
-
-  final List<Widget> pages = const [
-    HomeBody(),
-    CreateScreen(),
-    MyVideosScreen(),
-    SettingsScreen(),
-  ];
+  static const Color gold = Color(0xFFD4AF37);
+  static const Color black = Color(0xFF080808);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: black,
       appBar: AppBar(
+        backgroundColor: black,
+        elevation: 0,
         title: const Text(
           'pFilm',
           style: TextStyle(
-            fontSize: 26,
+            color: gold,
+            fontSize: 27,
             fontWeight: FontWeight.bold,
-            letterSpacing: 2,
-            color: Color(0xFFD4AF37),
           ),
         ),
         actions: [
           IconButton(
-            onPressed: () {
-              setState(() => selectedIndex = 3);
-            },
-            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {},
+            icon: const Icon(Icons.person_outline, color: gold),
           ),
         ],
       ),
-      body: pages[selectedIndex],
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: const Color(0xFF17131B),
-        indicatorColor: const Color(0xFF493817),
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.movie_creation_outlined),
-            label: 'Create',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.video_library_outlined),
-            label: 'My Videos',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            label: 'Settings',
-          ),
-        ],
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Create Your Imagination',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 25,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Turn your ideas into cinematic videos with AI.',
+              style: TextStyle(color: Colors.white60),
+            ),
+            const SizedBox(height: 30),
+
+            _featureCard(
+              icon: Icons.movie_creation_outlined,
+              title: 'Text to Video',
+              subtitle: 'Create videos from your text prompts',
+              onTap: () {},
+            ),
+
+            const SizedBox(height: 18),
+
+            _featureCard(
+              icon: Icons.image_outlined,
+              title: 'Image to Video',
+              subtitle: 'Transform your images into videos',
+              onTap: () {},
+            ),
+
+            const SizedBox(height: 30),
+
+            const Text(
+              'Your Creations',
+              style: TextStyle(
+                color: gold,
+                fontSize: 21,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(25),
+              decoration: BoxDecoration(
+                color: const Color(0xFF171717),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: gold.withOpacity(0.3)),
+              ),
+              child: const Column(
+                children: [
+                  Icon(
+                    Icons.video_library_outlined,
+                    color: gold,
+                    size: 45,
+                  ),
+                  SizedBox(height: 12),
+                  Text(
+                    'No videos created yet',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
-}
 
-class HomeBody extends StatelessWidget {
-  const HomeBody({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(
-              colors: [
-                Color(0xFF493817),
-                Color(0xFF17131B),
-                Color(0xFF351020),
-              ],
-            ),
-            border: Border.all(
-              color: const Color(0xFFD4AF37),
-            ),
-          ),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'YOUR AI VIDEO STUDIO',
-                style: TextStyle(
-                  color: Color(0xFFD4AF37),
-                  letterSpacing: 2,
-                ),
+  Widget _featureCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: const Color(0xFF171717),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: gold, width: 0.8),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: gold, size: 42),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: gold,
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: Colors.white60,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(height: 16),
-              Text(
-                'Imagine it.\nCreate it with pFilm.',
-                style: TextStyle(
-                  fontSize: 29,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 12),
-              Text(
-                'Turn your imagination into cinematic videos.',
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 28),
-        const Text(
-          'Create Something Amazing',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 15),
-        FeatureCard(
-          icon: Icons.text_fields,
-          title: 'Text to Video',
-          subtitle: 'Create videos using your prompt',
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const CreateScreen(),
             ),
-          ),
-        ),
-        FeatureCard(
-          icon: Icons.image_outlined,
-          title: 'Image to Video',
-          subtitle: 'Turn your photos into videos',
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const CreateScreen(imageMode: true),
-            ),
-          ),
-        ),
-        FeatureCard(
-          icon: Icons.auto_awesome,
-          title: 'AI Dance & Stories',
-          subtitle: 'Wedding, dance, romance and more',
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const CreateScreen(),
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        const Text(
-          'Free AI Video Studio',
-          style: TextStyle(
-            color: Color(0xFFD4AF37),
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Create amazing videos with pFilm. '
-          'Generation will be available after connecting the AI server.',
-          style: TextStyle(color: Colors.white70),
-        ),
-      ],
-    );
-  }
-}
-
-class FeatureCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const FeatureCard({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: const Color(0xFF17131B),
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.all(12),
-        leading: CircleAvatar(
-          backgroundColor: const Color(0xFF382B16),
-          child: Icon(
-            icon,
-            color: const Color(0xFFD4AF37),
-          ),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(subtitle),
-        trailing: const Icon(
-          Icons.arrow_forward_ios,
-          size: 16,
-          color: Color(0xFFD4AF37),
+            const Icon(Icons.arrow_forward_ios,
+                color: gold, size: 17),
+          ],
         ),
       ),
     );
   }
 }
-
-class MyVideosScreen extends StatelessWidget {
-  const MyVideosScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.video_library_outlined,
-            size: 65,
-            color: Color(0xFFD4AF37),
-          ),
-          SizedBox(height: 16),
-          Text(
-            'My Creations',
-            style: TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            'Your generated videos will appear here.',
-            style: TextStyle(color: Colors.white70),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
