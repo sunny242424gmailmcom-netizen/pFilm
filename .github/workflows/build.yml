@@ -1,1 +1,32 @@
+name: Build pFilm APK
 
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch: # Isse tum button daba kar bhi build start kar sakte ho
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.16.0'
+          channel: 'stable'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Debug APK
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pFilm-APK
+          path: build/app/outputs/flutter-apk/app-debug.apk
